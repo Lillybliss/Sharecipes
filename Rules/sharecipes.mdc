@@ -1,0 +1,20 @@
+---
+description: How Sharecipes work is done
+alwaysApply: true
+---
+
+I write the requirement and I accept the design. You may draft
+the design and ask questions. You do not add a product behavior
+I did not ask for.
+If the requirement is incomplete in a way that would change the
+behavior, ask me before writing code.
+When a behavior change can be checked, add or adjust a test,
+run the tests, and if a test fails, revise the code or the test
+and run it again. Do not stop to ask which revision to try.
+Do not weaken a test to make it pass.
+When the change is something a person sees or does on the
+website, start the app and carry out that path in Chrome
+before you call the task done.
+Commit only when I ask. When I say push, push `main` to GitHub.
+Railway rebuilds Sharecipes at
+https://www.allgoodsoftware.com/sharecipes from that push.
