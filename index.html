@@ -3,65 +3,331 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sharecipes</title>
+    <meta name="theme-color" content="#f8f7f3" />
+    <title>Sharecipes — recipes worth sharing</title>
     <style>
-      body {
-        margin: 0;
-        background: #f6f3ee;
-        color: #1c2430;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        line-height: 1.5;
+      :root {
+        color-scheme: light;
+        --ink: #25352e;
+        --muted: #758078;
+        --paper: #f8f7f3;
+        --white: #fffefa;
+        --green: #496b53;
+        --green-dark: #34523d;
+        --line: #e9e8e0;
+        --gold: #d79938;
+        --serif: Georgia, "Times New Roman", serif;
       }
-      main {
-        width: min(720px, calc(100% - 2rem));
-        margin: 0 auto;
-        padding: 2.5rem 0 3rem;
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.5; }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #b6c8a9; outline-offset: 2px; }
+      .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 clamp(1.25rem, 5vw, 5rem); background: var(--white); border-bottom: 1px solid var(--line); }
+      .brand { display: flex; align-items: center; gap: .7rem; color: var(--ink); text-decoration: none; }
+      .brand-mark { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 12px; background: #eaf0e7; color: var(--green); font-size: 1.25rem; }
+      .brand-name { font-family: var(--serif); font-size: 1.5rem; font-weight: 700; letter-spacing: -.04em; }
+      .topbar-note { color: var(--muted); font-size: .88rem; }
+      .page { width: min(1160px, calc(100% - 2.5rem)); margin: 0 auto; padding: 3.2rem 0 5rem; }
+      .welcome { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-bottom: 2.3rem; }
+      .eyebrow { margin: 0 0 .45rem; color: var(--green); font-size: .76rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { margin-bottom: .55rem; font: 500 clamp(2.4rem, 5vw, 3.7rem)/1.08 var(--serif); letter-spacing: -.045em; }
+      .welcome-copy { max-width: 580px; margin-bottom: 0; color: var(--muted); font-size: 1.04rem; }
+      .primary-button, .secondary-button, .quiet-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 10px; padding: .8rem 1.05rem; font-weight: 650; transition: .18s ease; }
+      .primary-button { border: 1px solid var(--green); background: var(--green); color: white; box-shadow: 0 4px 12px #34523d20; }
+      .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+      .secondary-button { border: 1px solid var(--line); background: var(--white); color: var(--ink); }
+      .secondary-button:hover { border-color: #bcc9b8; background: #f7faf4; }
+      .quiet-button { border: 0; background: transparent; color: var(--green); padding: .55rem .65rem; }
+      .toolbar { display: grid; grid-template-columns: minmax(200px, 1fr) auto auto; gap: .75rem; align-items: center; margin-bottom: 1.15rem; }
+      .search-wrap { position: relative; }
+      .search-icon { position: absolute; top: 50%; left: .95rem; transform: translateY(-50%); color: #8b948b; }
+      .search-input, .select-input, .text-input { width: 100%; min-height: 46px; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); }
+      .search-input { padding-left: 2.65rem; }
+      .select-input { min-width: 170px; }
+      .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.7rem; }
+      .filter-label { margin-right: .25rem; color: var(--muted); font-size: .85rem; }
+      .chip { border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: #59645b; padding: .43rem .85rem; font-size: .84rem; }
+      .chip:hover, .chip[aria-pressed="true"] { border-color: #c9d5c4; background: #eaf0e7; color: var(--green-dark); }
+      .section-heading { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+      .section-heading h2 { margin: 0; font: 600 1.42rem var(--serif); letter-spacing: -.02em; }
+      .result-count { margin: 0; color: var(--muted); font-size: .88rem; }
+      .recipe-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+      .recipe-card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--white); transition: transform .18s ease, box-shadow .18s ease; }
+      .recipe-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px #28372c0d; }
+      .card-art { height: 180px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+      .card-art::before, .card-art::after { content: ""; position: absolute; border: 1px solid #ffffff61; border-radius: 50%; }
+      .card-art::before { width: 210px; height: 210px; }
+      .card-art::after { width: 150px; height: 150px; }
+      .art-pasta { background: linear-gradient(135deg, #edc78d, #e5a56d); }
+      .art-soup { background: linear-gradient(135deg, #d8c5a1, #a9bb93); }
+      .art-cake { background: linear-gradient(135deg, #e7b5a3, #d99683); }
+      .art-salad { background: linear-gradient(135deg, #b6cc9b, #71936f); }
+      .art-bread { background: linear-gradient(135deg, #e9d39f, #c99d5a); }
+      .art-curry { background: linear-gradient(135deg, #e9b873, #d7834f); }
+      .food-emoji { z-index: 1; font-size: 5rem; filter: drop-shadow(0 8px 8px #513c2629); }
+      .owner-badge { position: absolute; top: .8rem; left: .8rem; border: 1px solid #ffffff78; border-radius: 999px; background: #fffefaed; padding: .3rem .6rem; color: #4a584b; font-size: .72rem; font-weight: 650; }
+      .card-body { padding: 1rem 1.05rem 1.05rem; }
+      .card-meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .45rem; }
+      .category-tag { color: var(--green); font-size: .75rem; font-weight: 700; }
+      .rating { display: inline-flex; align-items: center; gap: .3rem; color: #6a705e; font-size: .8rem; }
+      .rating-star { color: var(--gold); }
+      .card-title { margin: 0 0 .2rem; font: 600 1.28rem var(--serif); letter-spacing: -.02em; }
+      .card-subtitle { min-height: 1.4rem; margin: 0 0 .8rem; color: var(--muted); font-size: .86rem; }
+      .card-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #f0efe9; padding-top: .75rem; }
+      .author { color: #737e74; font-size: .78rem; }
+      .open-link { border: 0; background: transparent; color: var(--green); font-size: .82rem; font-weight: 700; }
+      .open-link:hover { color: var(--green-dark); text-decoration: underline; }
+      .empty-state { grid-column: 1 / -1; padding: 3rem 1rem; border: 1px dashed #d9ddd4; border-radius: 14px; color: var(--muted); text-align: center; }
+      .empty-state strong { display: block; margin-bottom: .3rem; color: var(--ink); font: 600 1.3rem var(--serif); }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 1rem; background: #1d29218a; backdrop-filter: blur(3px); }
+      .modal { width: min(760px, 100%); max-height: min(90vh, 900px); overflow: auto; border-radius: 18px; background: var(--white); box-shadow: 0 24px 80px #111b1540; }
+      .modal-small { width: min(500px, 100%); padding: 1.5rem; }
+      .modal-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.5rem 1.6rem 1rem; }
+      .modal-header h2 { margin: 0; font: 600 1.9rem/1.1 var(--serif); letter-spacing: -.03em; }
+      .icon-button { width: 36px; height: 36px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; background: var(--white); color: var(--ink); font-size: 1.15rem; }
+      .icon-button:hover { background: #f1f3ed; }
+      .detail-content { padding: 0 1.6rem 1.6rem; }
+      .detail-intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; padding: .85rem 0 1rem; border-bottom: 1px solid var(--line); }
+      .detail-intro p { margin: 0; color: var(--muted); }
+      .detail-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+      .detail-actions button { padding: .55rem .75rem; font-size: .82rem; }
+      .detail-columns { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem; padding-top: 1.3rem; }
+      .detail-columns h3 { margin-bottom: .85rem; font: 600 1.25rem var(--serif); }
+      .servings-control { display: flex; align-items: center; gap: .65rem; margin-bottom: .8rem; color: var(--muted); font-size: .83rem; }
+      .servings-control button { width: 29px; height: 29px; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--ink); }
+      .servings-value { min-width: 1.2rem; color: var(--ink); font-weight: 700; text-align: center; }
+      .ingredient-list, .step-list { margin: 0; padding: 0; list-style: none; }
+      .ingredient-list li { margin-bottom: .58rem; }
+      .ingredient-label { display: flex; align-items: flex-start; gap: .6rem; color: #4d594f; font-size: .9rem; cursor: pointer; }
+      .ingredient-label input { accent-color: var(--green); margin-top: .25rem; }
+      .ingredient-label.checked span { color: #9aa198; text-decoration: line-through; }
+      .shopping-box { margin-top: 1.2rem; border-radius: 11px; background: #f2f4ee; padding: .85rem; }
+      .shopping-box h4 { margin: 0 0 .35rem; font-size: .8rem; }
+      .shopping-box p { margin: 0; color: #69756b; font-size: .79rem; }
+      .step-list li { position: relative; margin-bottom: .65rem; border-radius: 9px; padding: .65rem .7rem .65rem 2.5rem; color: #616d63; font-size: .9rem; transition: background .2s, color .2s; }
+      .step-list li::before { counter-increment: step; content: counter(step); position: absolute; top: .59rem; left: .65rem; width: 23px; height: 23px; display: grid; place-items: center; border: 1px solid #dfe4da; border-radius: 50%; color: #768177; font-size: .73rem; }
+      .step-list { counter-reset: step; }
+      .step-list li.current-step { background: #edf3e8; color: var(--green-dark); font-weight: 600; }
+      .step-list li.current-step::before { border-color: var(--green); background: var(--green); color: white; }
+      .cooking-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .85rem; }
+      .cooking-row span { color: var(--muted); font-size: .8rem; }
+      .cooking-row button { padding: .55rem .75rem; font-size: .8rem; }
+      .rating-picker { display: flex; gap: .2rem; margin: .45rem 0; }
+      .rating-picker button { border: 0; background: transparent; color: #c9c7bc; padding: .1rem; font-size: 1.4rem; }
+      .rating-picker button.active, .rating-picker button:hover { color: var(--gold); }
+      .source-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .65rem; margin: 1rem 0; }
+      .source-option { display: flex; align-items: center; gap: .65rem; min-height: 55px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); color: #46534a; padding: .75rem; text-align: left; }
+      .source-option:hover, .source-option[aria-pressed="true"] { border-color: #adc0a6; background: #f3f7ef; }
+      .prototype-note { margin: .8rem 0 0; border-radius: 9px; background: #f3f2ec; padding: .75rem; color: var(--muted); font-size: .8rem; }
+      .form-field { display: grid; gap: .35rem; margin: 1rem 0; }
+      .form-field label { color: #5c675e; font-size: .83rem; font-weight: 650; }
+      .form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1.2rem; }
+      .toast { position: fixed; right: 1.3rem; bottom: 1.3rem; z-index: 10; max-width: min(420px, calc(100% - 2.6rem)); border-radius: 11px; background: #314b38; color: white; padding: .85rem 1.05rem; box-shadow: 0 8px 24px #17201933; font-size: .88rem; }
+      .footer-note { margin: 2rem 0 0; color: #899188; font-size: .78rem; text-align: center; }
+      @media (max-width: 780px) {
+        .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .welcome { align-items: flex-start; }
+        .toolbar { grid-template-columns: 1fr 1fr; }
+        .search-wrap { grid-column: 1 / -1; }
       }
-      h1 {
-        margin: 0 0 0.75rem;
-        font-size: 2rem;
-      }
-      p {
-        color: #5b6573;
-      }
-      ul {
-        padding-left: 1.25rem;
-      }
-      li {
-        margin: 0.4rem 0;
+      @media (max-width: 560px) {
+        .topbar { height: 65px; padding-inline: 1rem; }
+        .topbar-note { display: none; }
+        .page { width: min(100% - 2rem, 480px); padding-top: 2.2rem; }
+        .welcome { display: block; margin-bottom: 1.7rem; }
+        .welcome .primary-button { width: 100%; margin-top: 1.1rem; }
+        .toolbar { grid-template-columns: 1fr; }
+        .search-wrap { grid-column: auto; }
+        .select-input { width: 100%; }
+        .recipe-grid { grid-template-columns: 1fr; gap: .9rem; }
+        .card-art { height: 165px; }
+        .detail-columns { grid-template-columns: 1fr; gap: 1.4rem; }
+        .modal-header, .detail-content { padding-inline: 1.1rem; }
+        .modal-header { padding-top: 1.2rem; }
+        .source-grid { grid-template-columns: 1fr; }
       }
     </style>
   </head>
   <body>
-    <main>
-      <h1>Sharecipes</h1>
-      <p>
-        Recipes come from many places and are hard to organize, find, or edit.
-        Sharecipes is a free web app for putting family and friends’ recipes
-        into one shared place.
-      </p>
-      <h2>What it will do</h2>
-      <ul>
-        <li>
-          Add a recipe from screenshots, copied text, photos, websites, or
-          social media
-        </li>
-        <li>Each recipe has an owner. Only the owner edits it</li>
-        <li>
-          To change someone else’s recipe, clone it, rename it, and own the copy
-        </li>
-        <li>
-          Categorize and rate recipes. Search by my ratings or everyone’s
-          ratings
-        </li>
-        <li>Change serving size, and ingredient quantities follow</li>
-        <li>A progress highlighter marks the place while cooking</li>
-        <li>
-          Mark ingredients already on hand. Unchecked items become the shopping
-          list.
-          <!--test-->
-        </li>
-      </ul>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Sharecipes home"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-name">sharecipes</span></a>
+      <span class="topbar-note">Good food is better when it’s shared.</span>
+    </header>
+    <main class="page">
+      <section class="welcome" aria-labelledby="welcome-title">
+        <div><p class="eyebrow">A little taste of home</p><h1 id="welcome-title">Recipes worth sharing.</h1><p class="welcome-copy">A cozy corner for the recipes your people love. Find an old favorite, make it your own, and pass it around.</p></div>
+        <button class="primary-button" id="add-recipe-button" type="button"><span aria-hidden="true">＋</span> Add a recipe</button>
+      </section>
+      <section aria-label="Recipe filters">
+        <div class="toolbar">
+          <label class="search-wrap"><span class="search-icon" aria-hidden="true">⌕</span><input class="search-input" id="search-input" type="search" placeholder="Search recipes or ingredients…" aria-label="Search recipes or ingredients" /></label>
+          <select class="select-input" id="rating-filter" aria-label="Filter by rating"><option value="everyone">Everyone’s ratings</option><option value="mine">My ratings</option></select>
+          <select class="select-input" id="sort-filter" aria-label="Sort recipes"><option value="popular">Most loved</option><option value="name">Recipe name</option></select>
+        </div>
+        <div class="filter-row" id="category-filters" role="group" aria-label="Filter by category"></div>
+      </section>
+      <section aria-labelledby="recipe-list-title"><div class="section-heading"><h2 id="recipe-list-title">From the recipe box</h2><p class="result-count" id="result-count" aria-live="polite"></p></div><div class="recipe-grid" id="recipe-grid"></div></section>
+      <p class="footer-note">A small demo recipe box · changes stay in this browser session</p>
     </main>
+    <div id="modal-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+    <script>
+      const currentUser = "You";
+      const recipes = [
+        { id: 1, title: "Sunday tomato pasta", category: "Dinner", subtitle: "Slow-simmered, just like Nonna made.", owner: "Mia R.", rating: 4.9, myRating: 5, servings: 4, art: "pasta", emoji: "🍝", ingredients: [{ amount: 400, unit: "g", name: "rigatoni" }, { amount: 2, unit: "tbsp", name: "olive oil" }, { amount: 1, unit: "", name: "yellow onion, diced" }, { amount: 800, unit: "g", name: "crushed tomatoes" }, { amount: 0.5, unit: "cup", name: "fresh basil leaves" }, { amount: 60, unit: "g", name: "parmesan, grated" }], steps: ["Warm the olive oil in a heavy pot over medium heat.", "Add onion and cook until soft and sweet, about 8 minutes.", "Stir in tomatoes, then simmer gently for 30 minutes.", "Cook pasta in salted water until just al dente.", "Toss pasta with sauce, basil, and a splash of pasta water. Finish with parmesan."] },
+        { id: 2, title: "Cozy lentil soup", category: "Lunch", subtitle: "A one-pot hug for chilly afternoons.", owner: "You", rating: 4.8, myRating: 4, servings: 4, art: "soup", emoji: "🥣", ingredients: [{ amount: 1, unit: "cup", name: "green lentils, rinsed" }, { amount: 1, unit: "", name: "carrot, diced" }, { amount: 2, unit: "stalks", name: "celery, chopped" }, { amount: 1, unit: "tsp", name: "ground cumin" }, { amount: 5, unit: "cups", name: "vegetable broth" }, { amount: 2, unit: "cups", name: "baby spinach" }], steps: ["Soften carrot and celery in a splash of olive oil.", "Add cumin and lentils; stir until fragrant.", "Pour in broth and simmer until lentils are tender, about 25 minutes.", "Fold in spinach and let it wilt. Season to taste."] },
+        { id: 3, title: "Sunday berry cake", category: "Dessert", subtitle: "Tender crumb, lots of summer berries.", owner: "Auntie Jo", rating: 4.7, myRating: null, servings: 8, art: "cake", emoji: "🍰", ingredients: [{ amount: 180, unit: "g", name: "all-purpose flour" }, { amount: 120, unit: "g", name: "sugar" }, { amount: 2, unit: "", name: "eggs" }, { amount: 110, unit: "g", name: "softened butter" }, { amount: 1, unit: "cup", name: "mixed berries" }, { amount: 1, unit: "tsp", name: "vanilla extract" }], steps: ["Heat oven to 350°F (175°C) and butter a small cake pan.", "Cream butter and sugar until pale, then beat in eggs and vanilla.", "Fold in flour just until combined, then gently fold in berries.", "Bake until golden and a tester comes out clean, 35–40 minutes."] },
+        { id: 4, title: "Green market salad", category: "Lunch", subtitle: "Crunchy greens with a lemony dressing.", owner: "Sam K.", rating: 4.5, myRating: 3, servings: 2, art: "salad", emoji: "🥗", ingredients: [{ amount: 4, unit: "cups", name: "mixed greens" }, { amount: 1, unit: "", name: "ripe avocado" }, { amount: 0.5, unit: "cup", name: "cucumber, sliced" }, { amount: 1, unit: "", name: "lemon, juiced" }, { amount: 2, unit: "tbsp", name: "olive oil" }], steps: ["Whisk lemon juice, olive oil, and a pinch of salt.", "Arrange greens, cucumber, and avocado in a big bowl.", "Dress just before serving and toss gently."] },
+        { id: 5, title: "No-knead morning loaf", category: "Baking", subtitle: "Crispy edges, soft middle, almost no fuss.", owner: "You", rating: 4.6, myRating: null, servings: 6, art: "bread", emoji: "🍞", ingredients: [{ amount: 500, unit: "g", name: "bread flour" }, { amount: 1.5, unit: "tsp", name: "fine salt" }, { amount: 0.25, unit: "tsp", name: "instant yeast" }, { amount: 350, unit: "ml", name: "warm water" }], steps: ["Mix flour, salt, and yeast in a large bowl.", "Stir in water until you have a shaggy dough; cover overnight.", "Shape gently and rest while the oven and Dutch oven heat to 450°F.", "Bake covered for 30 minutes, then uncovered until deeply golden."] },
+        { id: 6, title: "Golden chickpea curry", category: "Dinner", subtitle: "Bright spices and creamy coconut milk.", owner: "Priya D.", rating: 4.9, myRating: 5, servings: 4, art: "curry", emoji: "🍛", ingredients: [{ amount: 2, unit: "cans", name: "chickpeas, drained" }, { amount: 1, unit: "", name: "onion, finely chopped" }, { amount: 2, unit: "tbsp", name: "curry paste" }, { amount: 400, unit: "ml", name: "coconut milk" }, { amount: 2, unit: "cups", name: "baby spinach" }], steps: ["Cook onion with a little oil until softened.", "Stir in curry paste and cook for a minute until fragrant.", "Add chickpeas and coconut milk; simmer for 15 minutes.", "Fold in spinach and serve warm with rice."] }
+      ];
+      recipes.forEach((recipe) => { recipe.baseServings = recipe.servings; });
+      let activeCategory = "All recipes";
+      let activeRecipeId = null;
+      let toastTimer;
+      const pantry = {};
+      const cookingStep = {};
+      const categories = ["All recipes", ...new Set(recipes.map((recipe) => recipe.category))];
+      const grid = document.getElementById("recipe-grid");
+      const modalRoot = document.getElementById("modal-root");
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      }
+
+      function renderCategories() {
+        const container = document.getElementById("category-filters");
+        container.innerHTML = `<span class="filter-label">Browse:</span>${categories.map((category) => `<button class="chip" type="button" data-category="${escapeHtml(category)}" aria-pressed="${activeCategory === category}">${escapeHtml(category)}</button>`).join("")}`;
+        container.querySelectorAll("[data-category]").forEach((button) => button.addEventListener("click", () => { activeCategory = button.dataset.category; renderCategories(); renderRecipes(); }));
+      }
+
+      function getVisibleRecipes() {
+        const query = document.getElementById("search-input").value.trim().toLowerCase();
+        const ratingMode = document.getElementById("rating-filter").value;
+        const sortMode = document.getElementById("sort-filter").value;
+        return recipes.filter((recipe) => {
+          const matchesCategory = activeCategory === "All recipes" || recipe.category === activeCategory;
+          const haystack = [recipe.title, recipe.subtitle, recipe.category, recipe.owner, ...recipe.ingredients.map((item) => item.name)].join(" ").toLowerCase();
+          return matchesCategory && (!query || haystack.includes(query)) && (ratingMode !== "mine" || recipe.myRating !== null);
+        }).sort((a, b) => sortMode === "name" ? a.title.localeCompare(b.title) : b.rating - a.rating);
+      }
+
+      function renderRecipes() {
+        const visible = getVisibleRecipes();
+        document.getElementById("result-count").textContent = `${visible.length} ${visible.length === 1 ? "recipe" : "recipes"}`;
+        if (!visible.length) {
+          grid.innerHTML = `<div class="empty-state"><strong>No recipes found just yet.</strong>Try another search or category.</div>`;
+          return;
+        }
+        grid.innerHTML = visible.map((recipe) => `
+          <article class="recipe-card"><div class="card-art art-${recipe.art}" aria-hidden="true"><span class="owner-badge">${recipe.owner === currentUser ? "Your recipe" : `From ${escapeHtml(recipe.owner)}`}</span><span class="food-emoji">${recipe.emoji}</span></div>
+            <div class="card-body"><div class="card-meta"><span class="category-tag">${escapeHtml(recipe.category)}</span><span class="rating"><span class="rating-star" aria-hidden="true">★</span> ${recipe.rating.toFixed(1)}</span></div>
+              <h3 class="card-title">${escapeHtml(recipe.title)}</h3><p class="card-subtitle">${escapeHtml(recipe.subtitle)}</p>
+              <div class="card-footer"><span class="author">By ${escapeHtml(recipe.owner)}</span><button class="open-link" type="button" data-open-recipe="${recipe.id}">View recipe <span aria-hidden="true">→</span></button></div>
+            </div></article>`).join("");
+        grid.querySelectorAll("[data-open-recipe]").forEach((button) => button.addEventListener("click", () => openRecipe(Number(button.dataset.openRecipe))));
+      }
+
+      function formatAmount(amount) {
+        const rounded = Math.round(amount * 100) / 100;
+        const whole = Math.floor(rounded);
+        const fraction = Math.round((rounded - whole) * 4) / 4;
+        const fractions = { 0.25: "¼", 0.5: "½", 0.75: "¾" };
+        return fractions[fraction] ? (whole ? `${whole}${fractions[fraction]}` : fractions[fraction]) : String(rounded);
+      }
+
+      function openRecipe(id) { activeRecipeId = id; renderRecipeDetail(); }
+
+      function renderRecipeDetail() {
+        const recipe = recipes.find((item) => item.id === activeRecipeId);
+        if (!recipe) return;
+        const checked = pantry[recipe.id] || {};
+        const currentStep = cookingStep[recipe.id] || 0;
+        const ownerControls = recipe.owner === currentUser ? `<button class="secondary-button" type="button" id="edit-recipe">Edit recipe</button>` : `<button class="secondary-button" type="button" id="clone-recipe">Clone &amp; make it yours</button>`;
+        const ingredients = recipe.ingredients.map((item, index) => {
+          const amount = item.amount * recipe.servings / recipe.baseServings;
+          const isChecked = Boolean(checked[index]);
+          return `<li><label class="ingredient-label ${isChecked ? "checked" : ""}"><input type="checkbox" data-ingredient="${index}" ${isChecked ? "checked" : ""} /><span>${formatAmount(amount)} ${escapeHtml(item.unit)} ${escapeHtml(item.name)}</span></label></li>`;
+        }).join("");
+        const unchecked = recipe.ingredients.filter((_, index) => !checked[index]).map((item) => item.name);
+        const steps = recipe.steps.map((step, index) => `<li class="${index === currentStep ? "current-step" : ""}">${escapeHtml(step)}</li>`).join("");
+        modalRoot.innerHTML = `<div class="modal-backdrop" data-dismiss="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+          <div class="modal-header"><div><p class="eyebrow">${escapeHtml(recipe.category)} · By ${escapeHtml(recipe.owner)}</p><h2 id="detail-title">${escapeHtml(recipe.title)}</h2></div><button class="icon-button" type="button" data-dismiss="true" aria-label="Close recipe">×</button></div>
+          <div class="detail-content"><div class="detail-intro"><p>${escapeHtml(recipe.subtitle)}</p><div class="detail-actions">${ownerControls}<button class="quiet-button" type="button" id="rate-recipe">Rate it</button></div></div>
+            <div class="detail-columns"><section><h3>Ingredients</h3><div class="servings-control"><span>Serves</span><button type="button" id="servings-down" aria-label="Decrease servings">−</button><span class="servings-value">${recipe.servings}</span><button type="button" id="servings-up" aria-label="Increase servings">＋</button></div><ul class="ingredient-list">${ingredients}</ul><div class="shopping-box"><h4>Shopping list · ${unchecked.length} to get</h4><p>${unchecked.length ? unchecked.map(escapeHtml).join(" · ") : "You have everything on hand. Happy cooking!"}</p></div></section>
+              <section><h3>Let’s make it</h3><ol class="step-list">${steps}</ol><div class="cooking-row"><span>Step ${Math.min(currentStep + 1, recipe.steps.length)} of ${recipe.steps.length}</span><button class="secondary-button" type="button" id="next-step">${currentStep >= recipe.steps.length - 1 ? "Start over" : "Next step →"}</button></div></section></div></div></section></div>`;
+        modalRoot.querySelectorAll("[data-dismiss]").forEach((element) => element.addEventListener("click", (event) => { if (event.target === element) closeModal(); }));
+        modalRoot.querySelectorAll("[data-ingredient]").forEach((input) => input.addEventListener("change", () => { pantry[recipe.id] ||= {}; pantry[recipe.id][input.dataset.ingredient] = input.checked; renderRecipeDetail(); }));
+        modalRoot.querySelector("#servings-down").addEventListener("click", () => { recipe.servings = Math.max(1, recipe.servings - 1); renderRecipeDetail(); });
+        modalRoot.querySelector("#servings-up").addEventListener("click", () => { recipe.servings += 1; renderRecipeDetail(); });
+        modalRoot.querySelector("#next-step").addEventListener("click", () => { cookingStep[recipe.id] = currentStep >= recipe.steps.length - 1 ? 0 : currentStep + 1; renderRecipeDetail(); });
+        modalRoot.querySelector("#rate-recipe").addEventListener("click", () => showRatingDialog(recipe));
+        const cloneButton = modalRoot.querySelector("#clone-recipe");
+        if (cloneButton) cloneButton.addEventListener("click", () => showRenameDialog(recipe));
+        const editButton = modalRoot.querySelector("#edit-recipe");
+        if (editButton) editButton.addEventListener("click", () => showEditDialog(recipe));
+      }
+
+      function closeModal() { modalRoot.innerHTML = ""; activeRecipeId = null; }
+
+      function showDialog(content, title) {
+        modalRoot.innerHTML = `<div class="modal-backdrop" data-dialog-dismiss="true"><section class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="section-heading"><h2 id="dialog-title" style="font:600 1.55rem var(--serif)">${escapeHtml(title)}</h2><button class="icon-button" type="button" data-dialog-dismiss="true" aria-label="Close">×</button></div>${content}</section></div>`;
+        modalRoot.querySelectorAll("[data-dialog-dismiss]").forEach((element) => element.addEventListener("click", (event) => { if (event.target === element) closeModal(); }));
+      }
+
+      function showRenameDialog(recipe) {
+        showDialog(`<p class="welcome-copy" style="font-size:.92rem">Your copy will belong to you. Give it a new name to make it your own.</p><form id="rename-form"><div class="form-field"><label for="clone-title">Recipe name</label><input class="text-input" id="clone-title" maxlength="80" required value="${escapeHtml(`${recipe.title} (my version)`)}" /></div><div class="form-actions"><button class="secondary-button" type="button" id="cancel-dialog">Cancel</button><button class="primary-button" type="submit">Create my copy</button></div></form>`, "Make a copy");
+        modalRoot.querySelector("#cancel-dialog").addEventListener("click", () => openRecipe(recipe.id));
+        modalRoot.querySelector("#rename-form").addEventListener("submit", (event) => {
+          event.preventDefault();
+          const copy = { ...recipe, id: Math.max(...recipes.map((item) => item.id)) + 1, title: modalRoot.querySelector("#clone-title").value.trim(), owner: currentUser, myRating: null, ingredients: recipe.ingredients.map((item) => ({ ...item })), steps: [...recipe.steps] };
+          recipes.unshift(copy); closeModal(); renderCategories(); renderRecipes(); showToast("Your copy is ready in your recipe box.");
+        });
+      }
+
+      function showEditDialog(recipe) {
+        showDialog(`<form id="edit-form"><div class="form-field"><label for="edit-title">Recipe name</label><input class="text-input" id="edit-title" maxlength="80" required value="${escapeHtml(recipe.title)}" /></div><div class="form-field"><label for="edit-subtitle">Short description</label><input class="text-input" id="edit-subtitle" maxlength="120" value="${escapeHtml(recipe.subtitle)}" /></div><div class="form-actions"><button class="secondary-button" type="button" id="cancel-dialog">Cancel</button><button class="primary-button" type="submit">Save changes</button></div></form>`, "Edit your recipe");
+        modalRoot.querySelector("#cancel-dialog").addEventListener("click", () => openRecipe(recipe.id));
+        modalRoot.querySelector("#edit-form").addEventListener("submit", (event) => {
+          event.preventDefault(); recipe.title = modalRoot.querySelector("#edit-title").value.trim(); recipe.subtitle = modalRoot.querySelector("#edit-subtitle").value.trim();
+          closeModal(); renderRecipes(); showToast("Recipe updated.");
+        });
+      }
+
+      function showRatingDialog(recipe) {
+        const selected = recipe.myRating || 0;
+        showDialog(`<p class="welcome-copy" style="font-size:.92rem">How many stars would you give this recipe?</p><div class="rating-picker" role="group" aria-label="Choose a rating">${[1, 2, 3, 4, 5].map((value) => `<button type="button" data-rating="${value}" class="${value <= selected ? "active" : ""}" aria-label="${value} ${value === 1 ? "star" : "stars"}">★</button>`).join("")}</div><div class="form-actions"><button class="primary-button" type="button" id="save-rating">Save rating</button></div>`, "Rate this recipe");
+        let nextRating = selected;
+        modalRoot.querySelectorAll("[data-rating]").forEach((button) => button.addEventListener("click", () => { nextRating = Number(button.dataset.rating); modalRoot.querySelectorAll("[data-rating]").forEach((star) => star.classList.toggle("active", Number(star.dataset.rating) <= nextRating)); }));
+        modalRoot.querySelector("#save-rating").addEventListener("click", () => {
+          if (nextRating) { recipe.myRating = nextRating; recipe.rating = Math.round(((recipe.rating + nextRating) / 2) * 10) / 10; }
+          closeModal(); renderRecipes(); showToast("Thanks for sharing your rating.");
+        });
+      }
+
+      function showAddRecipeDialog() {
+        const sources = [["▧", "Screenshot"], ["⌘", "Copied text"], ["▣", "Photo"], ["↗", "Website"], ["◎", "Social media"]];
+        showDialog(`<p class="welcome-copy" style="font-size:.92rem">Choose where your recipe is coming from.</p><div class="source-grid">${sources.map(([icon, label]) => `<button type="button" class="source-option" data-source="${escapeHtml(label)}" aria-pressed="false"><span aria-hidden="true">${icon}</span>${escapeHtml(label)}</button>`).join("")}</div><p class="prototype-note" id="source-note">Imports are shown as a starting point for the prototype; connecting real sources comes next.</p>`, "Add a recipe");
+        modalRoot.querySelectorAll("[data-source]").forEach((button) => button.addEventListener("click", () => {
+          modalRoot.querySelectorAll("[data-source]").forEach((option) => option.setAttribute("aria-pressed", String(option === button)));
+          modalRoot.querySelector("#source-note").textContent = `${button.dataset.source} selected · source import is not connected in this prototype.`;
+        }));
+      }
+
+      function showToast(message) {
+        const root = document.getElementById("toast-root"); root.innerHTML = `<div class="toast" role="status">${escapeHtml(message)}</div>`;
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => { root.innerHTML = ""; }, 2800);
+      }
+
+      document.getElementById("search-input").addEventListener("input", renderRecipes);
+      document.getElementById("rating-filter").addEventListener("change", renderRecipes);
+      document.getElementById("sort-filter").addEventListener("change", renderRecipes);
+      document.getElementById("add-recipe-button").addEventListener("click", showAddRecipeDialog);
+      document.addEventListener("keydown", (event) => { if (event.key === "Escape" && modalRoot.innerHTML) closeModal(); });
+      renderCategories();
+      renderRecipes();
+    </script>
   </body>
 </html>
